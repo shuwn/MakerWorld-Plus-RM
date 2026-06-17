@@ -39,7 +39,7 @@ MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https:
 
 ### 使用已封裝版本
 
-1. 下載 `makerworld-plus-1.6.zip`。
+1. 下載 [`makerworld-plus-1.6.zip`](https://github.com/shuwn/MakerWorld-Plus-RM/releases/download/V1.6/makerworld-plus-1.6.zip)。
 2. 將 zip 解壓縮。
 3. 打開 Chrome，進入 `chrome://extensions`。
 4. 開啟右上角「開發人員模式」。
