@@ -6,6 +6,10 @@ MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https:
 
 此擴充功能與 Bambu Lab 無關，屬於個人專案。
 
+想支持我這個 Project 嗎？你可以免費 Boost 我在 MakerWorld 上的任一個作品！
+
+[![boostButton](README/boostButton.png)](https://makerworld.com/@Shuwn_Hsu/upload)
+
 ## 主要功能
 
 - 在模型頁顯示下載與列印次數加總。
