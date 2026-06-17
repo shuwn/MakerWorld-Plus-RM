@@ -2,7 +2,7 @@
 
 MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https://makerworld.com/) 的瀏覽、留言、統計與多國語系使用體驗。
 
-原始版本由 Hollandje 開發設計；此重建版本由 Shuwn Hsu 維護，重點放在多語系、地區路徑支援與可維護的本機功能。
+原始版本由 [Hollandje](https://chromewebstore.google.com/detail/makerworld-plus/fjcfegollialdnpliepnbemcdalciabf) 開發設計；此重建版本由 Shuwn Hsu 維護，重點放在多語系、地區路徑支援與可維護的本機功能。
 
 此擴充功能與 Bambu Lab 無關，屬於個人專案。
 
@@ -44,8 +44,11 @@ MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https:
 3. 打開 Chrome，進入 `chrome://extensions`。
 4. 開啟右上角「開發人員模式」。
 5. 點擊「載入未封裝項目」。
-6. 選擇解壓後的 `makerworld-plus-1.6` 資料夾。
-7. 開啟 MakerWorld 頁面後，擴充功能會自動運作。
+
+![image-20260617175734942](README/image-20260617175734942.png)
+
+1. 選擇解壓後的 `makerworld-plus-1.6` 資料夾。
+2. 開啟 MakerWorld 頁面後，擴充功能會自動運作。
 
 ### 從原始碼封裝
 
@@ -128,3 +131,5 @@ MakerWorld 的頁面結構使用大量 `mw-css-*` 產生式 class name。如果 
 ## 版本
 
 目前版本：`1.6`
+
+![unnamed](README/unnamed.jpg)
