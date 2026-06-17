@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MakerWorld Plus</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      text-align: center;
+      padding: 6px;
+      width: 400px;
+    }
+
+    .container {
+      background: #fff;
+      background-image: 
+      linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 1)),
+      url('popupImages/background.png'); 
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 12px;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      margin-top: 6px;
+      margin-left: auto;
+      margin-right: auto;
+      margin-bottom: 0px;
+      height: 60px;
+    }
+
+    h1 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .divider {
+      border-top: 1px solid #ddd;
+      margin: 5px 0;
+    }
+
+    .profile-grid {
+      align-items: start;
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+      margin: 10px auto 8px;
+    }
+
+    .profile-card {
+      align-items: center;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      text-decoration: none;
+    }
+
+    .profile-avatar {
+      align-items: center;
+      background: linear-gradient(135deg, #2f80ed, #7b61ff);
+      border-radius: 50%;
+      color: #fff;
+      display: inline-flex;
+      font-size: 30px;
+      font-weight: 700;
+      height: 92px;
+      justify-content: center;
+      letter-spacing: 0;
+      width: 92px;
+    }
+
+    .profile-avatar.image {
+      background: #111;
+      object-fit: cover;
+    }
+
+    .profile-role {
+      color: #777;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .profile-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .profile-handle {
+      color: #777;
+      font-size: 12px;
+    }
+
+    .boostText {
+      color: #6d12c7;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 10px auto 2px;
+      max-width: 320px;
+      text-align: center;
+    }
+
+    .teenyweeny {
+      font-size: 12px;
+      color: #777;
+      margin-top: 10px;
+    }
+
+    .profile-boost {
+      display: block;
+      margin-top: 6px;
+      max-width: 136px;
+      width: 100%;
+    }
+
+    .boost-icon {
+      display: block;
+      width: 100%;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="popupImages/logo.png" alt="MakerWorld Plus Logo" class="logo" data-i18n-alt="logoAlt">
+    <h1>MakerWorld Plus</h1>
+    <p data-i18n="popupIntro">
+      Thank you for using MakerWorld Plus! This extension is made as a fun side project for enhancing the MakerWorld browsing experience!
+    </p>
+    <p data-i18n="popupPrivacy">
+      This extension is not affiliated with Bambulabs and is a personal project. It runs locally on your machine without external requests to ensure privacy. If you encounter a bug, let me know, and I'll see if I can fix it! :)
+    </p>
+    <div class="divider"></div>
+    <p class="boostText" data-i18n="popupBoost">
+      Want to support us? You can boost one of our MakerWorld submissions for free!
+    </p>
+    <div class="profile-grid">
+      <div class="profile-card primary-profile">
+        <span class="profile-avatar" aria-hidden="true">SH</span>
+        <span class="profile-role" data-i18n="popupMaintainerRole">Maintainer</span>
+        <span class="profile-name">Shuwn Hsu</span>
+        <span class="profile-handle">@Shuwn_Hsu</span>
+        <a class="profile-boost" href="https://makerworld.com/zh-tw/@Shuwn_Hsu/upload" target="_blank" rel="noopener noreferrer" data-makerworld-path="/@Shuwn_Hsu/upload">
+          <img src="popupImages/boostButton.png" alt="Boost button" class="boost-icon" data-i18n-alt="boostButtonAlt">
+        </a>
+      </div>
+      <div class="profile-card original-profile">
+        <img src="popupImages/profile.png" alt="Original author profile picture" class="profile-avatar image" data-i18n-alt="profileAlt">
+        <span class="profile-role" data-i18n="popupOriginalRole">Original author</span>
+        <span class="profile-name">Hollandje</span>
+        <span class="profile-handle">@Hollandje</span>
+        <a class="profile-boost" href="https://makerworld.com/en/@Hollandje/upload" target="_blank" rel="noopener noreferrer" data-makerworld-path="/@Hollandje/upload">
+          <img src="popupImages/boostButton.png" alt="Boost button" class="boost-icon" data-i18n-alt="boostButtonAlt">
+        </a>
+      </div>
+    </div>
+    <p class="teenyweeny" style="margin-bottom: 0px; font-size: 10px;" data-i18n="popupVersion">
+      MakerWorld Plus version: 1.6
+    </p>
+  </div>
+  <script src="i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "default_locale": "en",
+  "name": "__MSG_extensionName__",
+  "version": "1.6",
+  "description": "__MSG_extensionDescription__",
+  "icons": {
+    "48": "icon48.png",
+    "64": "icon64.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "48": "icon48.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://makerworld.com/*",
+        "*://www.makerworld.com/*"
+      ],
+      "js": [
+        "i18n.js",
+        "calculations.js",
+        "routes.js",
+        "storage.js",
+        "route-controller.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": [
+    "*://makerworld.com/*",
+    "*://www.makerworld.com/*"
+  ]
+}
