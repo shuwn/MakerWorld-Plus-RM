@@ -131,5 +131,3 @@ MakerWorld 的頁面結構使用大量 `mw-css-*` 產生式 class name。如果 
 ## 版本
 
 目前版本：`1.6`
-
-![unnamed](README/unnamed.jpg)
