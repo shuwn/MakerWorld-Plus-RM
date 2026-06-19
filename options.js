@@ -3,6 +3,12 @@
     const storage = globalThis.MakerWorldPlusStorage;
     if (!baseI18n || !storage) return;
 
+    let pageI18n = baseI18n;
+
+    function createOptionsI18n(optionsLocale) {
+        return baseI18n.createScope ? baseI18n.createScope({ language: optionsLocale }) : baseI18n;
+    }
+
     function localizeOptions(i18n) {
         i18n.setDocumentLanguage(document);
         document.title = i18n.t("customQuickRepliesSettings");
@@ -10,6 +16,15 @@
         document.querySelectorAll("[data-i18n]").forEach((element) => {
             element.textContent = i18n.t(element.dataset.i18n);
         });
+    }
+
+    function applyOptionsLocale(optionsLocale) {
+        pageI18n = createOptionsI18n(optionsLocale);
+        localizeOptions(pageI18n);
+    }
+
+    function t(key) {
+        return pageI18n.t(key);
     }
 
     function getCustomQuickReplies(callback) {
@@ -48,7 +63,29 @@
         }
     }
 
-    function initCustomQuickRepliesForm(i18n) {
+    function getOptionsLocale(callback) {
+        const fallbackLocale = storage.getOptionsLocale?.();
+        const chromeStorage = globalThis.chrome?.storage?.local;
+        if (!chromeStorage?.get || !storage.OPTIONS_LOCALE_KEY) {
+            callback(fallbackLocale);
+            return;
+        }
+
+        try {
+            chromeStorage.get([storage.OPTIONS_LOCALE_KEY], (result) => {
+                if (globalThis.chrome?.runtime?.lastError) {
+                    callback(fallbackLocale);
+                    return;
+                }
+
+                callback(result?.[storage.OPTIONS_LOCALE_KEY] || fallbackLocale);
+            });
+        } catch {
+            callback(fallbackLocale);
+        }
+    }
+
+    function initCustomQuickRepliesForm() {
         const inputs = Array.from(document.querySelectorAll("[data-custom-quick-reply]"));
         const saveButton = document.querySelector("#saveCustomQuickRepliesButton");
         const saveStatus = document.querySelector("#saveStatus");
@@ -60,17 +97,17 @@
         function setStatus(key, className) {
             if (!saveStatus) return;
             saveStatus.className = className || "";
-            saveStatus.textContent = key ? i18n.t(key) : "";
+            saveStatus.textContent = key ? t(key) : "";
         }
 
         function setButtonSavedFlash() {
             clearTimeout(savedButtonTimer);
             saveButton.classList.add("is-saved");
-            saveButton.textContent = i18n.t("customQuickRepliesSaved");
+            saveButton.textContent = t("customQuickRepliesSaved");
 
             savedButtonTimer = setTimeout(() => {
                 saveButton.classList.remove("is-saved");
-                saveButton.textContent = i18n.t("customQuickRepliesSave");
+                saveButton.textContent = t("customQuickRepliesSave");
             }, 1200);
         }
 
@@ -86,7 +123,7 @@
             if (isDirty) {
                 clearTimeout(savedButtonTimer);
                 saveButton.classList.remove("is-saved");
-                saveButton.textContent = i18n.t("customQuickRepliesSave");
+                saveButton.textContent = t("customQuickRepliesSave");
                 setStatus("customQuickRepliesUnsaved", "is-dirty");
             } else {
                 setStatus();
@@ -116,8 +153,14 @@
         });
     }
 
-    const optionsLocale = storage.getOptionsLocale?.();
-    const i18n = baseI18n.createScope ? baseI18n.createScope({ language: optionsLocale }) : baseI18n;
-    localizeOptions(i18n);
-    initCustomQuickRepliesForm(i18n);
+    getOptionsLocale((optionsLocale) => {
+        applyOptionsLocale(optionsLocale);
+        initCustomQuickRepliesForm();
+    });
+
+    globalThis.chrome?.storage?.onChanged?.addListener?.((changes, areaName) => {
+        if (areaName === "local" && changes?.[storage.OPTIONS_LOCALE_KEY]) {
+            applyOptionsLocale(changes[storage.OPTIONS_LOCALE_KEY].newValue);
+        }
+    });
 })();

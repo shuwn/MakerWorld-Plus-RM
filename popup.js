@@ -67,11 +67,27 @@
         if (!settingsButton) return;
 
         settingsButton.addEventListener("click", () => {
-            storage?.setOptionsLocale?.(i18n.getCurrentLocale());
-            if (globalThis.chrome?.runtime?.openOptionsPage) {
-                globalThis.chrome.runtime.openOptionsPage();
-            } else {
-                globalThis.open("options.html", "_blank", "noopener");
+            const optionsLocale = i18n.getCurrentLocale();
+            storage?.setOptionsLocale?.(optionsLocale);
+
+            const openOptions = () => {
+                if (globalThis.chrome?.runtime?.openOptionsPage) {
+                    globalThis.chrome.runtime.openOptionsPage();
+                } else {
+                    globalThis.open("options.html", "_blank", "noopener");
+                }
+            };
+
+            const chromeStorage = globalThis.chrome?.storage?.local;
+            if (!chromeStorage?.set || !storage?.OPTIONS_LOCALE_KEY) {
+                openOptions();
+                return;
+            }
+
+            try {
+                chromeStorage.set({ [storage.OPTIONS_LOCALE_KEY]: optionsLocale }, openOptions);
+            } catch {
+                openOptions();
             }
         });
     }

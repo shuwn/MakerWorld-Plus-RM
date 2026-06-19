@@ -276,7 +276,9 @@ function testPopupActiveTabLocalization() {
     assert.match(popup, /i18n\.localizedAbsolute\(element\.dataset\.makerworldPath\)/);
     assert.match(popup, /openOptionsPage/);
     assert.match(popup, /initQuickReplySettingsButton/);
-    assert.match(popup, /storage\?\.setOptionsLocale\?\.\(i18n\.getCurrentLocale\(\)\)/);
+    assert.match(popup, /const optionsLocale = i18n\.getCurrentLocale\(\)/);
+    assert.match(popup, /storage\?\.setOptionsLocale\?\.\(optionsLocale\)/);
+    assert.match(popup, /chromeStorage\.set\(\{ \[storage\.OPTIONS_LOCALE_KEY\]: optionsLocale \}, openOptions\)/);
 }
 
 function testOptionsPage() {
@@ -293,8 +295,12 @@ function testOptionsPage() {
     assert.match(optionsJs, /storage\.CUSTOM_QUICK_REPLIES_KEY/);
     assert.match(optionsJs, /customQuickRepliesUnsaved/);
     assert.match(optionsJs, /document\.title = i18n\.t\("customQuickRepliesSettings"\)/);
+    assert.match(optionsJs, /function getOptionsLocale\(callback\)/);
     assert.match(optionsJs, /storage\.getOptionsLocale\?\.\(\)/);
-    assert.match(optionsJs, /baseI18n\.createScope\(\{ language: optionsLocale \}\)/);
+    assert.match(optionsJs, /baseI18n\.createScope \? baseI18n\.createScope\(\{ language: optionsLocale \}\) : baseI18n/);
+    assert.match(optionsJs, /chromeStorage\.get\(\[storage\.OPTIONS_LOCALE_KEY\]/);
+    assert.match(optionsJs, /chrome\?\.storage\?\.onChanged\?\.addListener/);
+    assert.match(optionsJs, /applyOptionsLocale\(changes\[storage\.OPTIONS_LOCALE_KEY\]\.newValue\)/);
     assert.match(optionsJs, /setStatus\(\);/);
     assert.match(optionsJs, /saveButton\.disabled = !isDirty/);
     assert.match(optionsJs, /setButtonSavedFlash/);

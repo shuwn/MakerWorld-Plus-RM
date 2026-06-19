@@ -1,31 +1,71 @@
-# MakerWorld Plus（重建版）
+# MakerWorld Plus
 
-MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https://makerworld.com/) 的瀏覽、留言、統計與多國語系使用體驗。
+MakerWorld Plus 是一個給 MakerWorld 使用者的 Chrome 擴充功能。
 
-原始版本由 [Hollandje](https://chromewebstore.google.com/detail/makerworld-plus/fjcfegollialdnpliepnbemcdalciabf) 開發設計；此重建版本由 Shuwn Hsu 維護，重點放在多語系、地區路徑支援與可維護的本機功能。
+它會在你瀏覽模型、查看留言、回覆評論、檢查點數與禮品卡時，補上一些 MakerWorld 原本沒有或不夠方便的功能。
 
-此擴充功能與 Bambu Lab 無關，屬於個人專案。
+此版本由 Shuwn Hsu 維護，原始版本由 [Hollandje](https://chromewebstore.google.com/detail/makerworld-plus/fjcfegollialdnpliepnbemcdalciabf) 開發設計。此擴充功能與 Bambu Lab 無關。
 
-想支持我這個 Project 嗎？你可以免費 Boost 我在 MakerWorld 上的任一個作品！
+想支持這個專案嗎？你可以免費 Boost 我在 MakerWorld 上的任一個作品。
 
-[![boostButton](README/boostButton.png)](https://makerworld.com/@Shuwn_Hsu/upload)
+[![Boost](README/boostButton.png)](https://makerworld.com/@Shuwn_Hsu/upload)
 
-## 主要功能
+## 1.7 新增內容
 
-- 在模型頁顯示下載與列印次數加總。
-- 估算模型可取得的點數、Boost 點數與禮品卡價值。
-- 支援幣別切換並記住上次選擇。
-- 在留言區加入進階篩選，例如評分、Boost、作者回覆與圖片條件。
-- 在留言輸入區加入快速回覆按鈕。
-- 在點數與兌換頁顯示禮品卡進度。
-- 在兌換紀錄頁可將已處理的禮品卡模糊標記。
-- 在資料分析頁加入回到模型頁的連結。
-- 所有資料皆在本機上處理。
+這個版本主要改善留言回覆體驗：
 
-## 支援語系
+- Comments 通知頁也能使用快速回覆。
+- 內建快速回覆可以切換「本地語言」或「英文」。
+- 可以新增最多 3 則自己的快速回覆內容。
+- 自訂快速回覆有獨立設定頁。
+- 設定頁會跟著目前 MakerWorld 語系顯示。
+- 快速回覆按鈕排版更穩定，文字太長時會用 `...` 省略。
+- 版本更新為 `1.7`。
+
+## 你可以用它做什麼
+
+### 更快回覆留言
+
+在模型頁或 Comments 通知頁的留言輸入區附近，會出現快速回覆按鈕。點一下就會把文字填進留言框。
+
+你可以：
+
+- 使用內建的多語系快速回覆。
+- 一鍵切換成英文快速回覆。
+- 加入最多 3 則自己的常用回覆。
+
+### 更容易看模型表現
+
+在 MakerWorld 模型頁，MakerWorld Plus 會幫你整理一些常看的資訊：
+
+- 下載與列印次數加總。
+- 估算模型可能取得的點數。
+- 估算點數大約能換多少禮品卡。
+- 切換幣別，並記住你的選擇。
+
+### 更方便整理留言
+
+在留言區可以使用進階篩選，快速找到你想看的留言，例如：
+
+- 有評分的留言。
+- 有 Boost 的留言。
+- 作者已回覆或尚未回覆的留言。
+- 有圖片或沒有圖片的留言。
+
+### 更清楚追蹤點數與禮品卡
+
+在點數與兌換頁，可以看到距離下一張禮品卡還差多少點數。
+
+在兌換紀錄頁，也可以把已處理的項目模糊標記，避免重複確認。
+
+## 支援語言
+
+MakerWorld Plus 會依照 MakerWorld 頁面的語言顯示內容。
+
+目前支援：
 
 - English
-- 中文（簡体）
+- 中文（簡體）
 - 中文（繁體）
 - Deutsch
 - Français
@@ -37,11 +77,9 @@ MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https:
 - Português
 - Русский
 
-支援 MakerWorld 常見地區路徑，例如 `/en/`、`/zh/`、`/zh-tw/`、`/de/`、`/fr/`、`/it/`、`/es/`、`/ja/`、`/ko/`、`/sv/`、`/pt/`、`/ru/`。
-
 ## 安裝方式
 
-### 使用已封裝版本
+### 下載已封裝版本
 
 1. 下載 [`makerworld-plus-1.7.zip`](https://github.com/shuwn/MakerWorld-Plus-RM/releases/download/V1.7/makerworld-plus-1.7.zip)。
 2. 將 zip 解壓縮。
@@ -49,96 +87,57 @@ MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https:
 4. 開啟右上角「開發人員模式」。
 5. 點擊「載入未封裝項目」。
 
-![image-20260617175734942](README/image-20260617175734942.png)
+![Chrome extensions install](README/image-20260617175734942.png)
 
 1. 選擇解壓後的 `makerworld-plus-1.7` 資料夾。
-2. 開啟 MakerWorld 頁面後，擴充功能會自動運作。
+2. 回到 MakerWorld，重新整理頁面。
 
-### 從原始碼封裝
+### 從原始碼打包
 
-在此資料夾執行：
+如果你是從 GitHub 下載原始碼，可以在此資料夾執行：
 
 ```sh
 npm run package
 ```
 
-封裝完成後會產生：
+完成後會產生：
 
 - `dist/makerworld-plus-1.7.zip`
 - `dist/makerworld-plus-1.7/`
 
-`dist/makerworld-plus-1.7.zip` 可用於 Chrome Web Store 上傳；若要私下測試，請解壓後用「載入未封裝項目」安裝。
+## 如何設定自訂快速回覆
 
-## 使用方式
+1. 點擊 Chrome 工具列上的 MakerWorld Plus 圖示。
+2. 點擊右下角齒輪按鈕。
+3. 在設定頁分別填入最多 3 則常用回覆。
+4. 按下「儲存」。
+5. 回到 MakerWorld 留言區，重新整理頁面後即可使用。
 
-### 模型頁
+內建快速回覆的語言切換在留言區的快速回覆列中，點擊「文A」圖示即可在本地語言與英文之間切換。
 
-開啟 MakerWorld 模型頁後，擴充功能會自動偵測頁面並加入可用功能。你可能會看到：
+## 隱私
 
-- 下載總和
-- 點數估算
-- 禮品卡價值估算
-- 進階留言篩選
-- 快速回覆按鈕
-- 模型作者本人才看得到的資料統計按鈕
+MakerWorld Plus 會在你的瀏覽器本機運作。
 
-### 留言區
+它不會把你的留言、快速回覆內容、點數資料傳到其他伺服器。
 
-在留言輸入區附近會出現快速回覆按鈕。點擊文字後會自動填入留言輸入框，再依 MakerWorld 原本流程送出即可。
+會儲存在本機的內容包含：
 
-進階篩選可用來篩選：
+- 你選過的幣別。
+- 禮品卡紀錄的模糊標記。
+- 你自訂的快速回覆內容。
+- 內建快速回覆使用本地語言或英文的選擇。
 
-- 星等
-- 是否有 Boost
-- 作者是否已回覆
-- 是否包含圖片
+## 如果功能沒有出現
 
-### 點數與兌換頁
-
-在點數或禮品卡兌換相關頁面，擴充功能會顯示目前點數距離下一張禮品卡還差多少。
-
-在兌換紀錄頁，可以使用按鈕將已處理項目模糊標記，狀態會儲存在本機。
-
-### Popup
-
-點擊 Chrome 工具列上的 MakerWorld Plus 圖示會開啟 Popup。
-
-Popup 會依目前 MakerWorld 分頁的語系顯示內容，例如在 `/zh-tw/` 頁面會顯示繁體中文。若目前分頁不是 MakerWorld，則會使用瀏覽器語言。
-
-Popup 內有兩個 Boost 按鈕：
-
-- 維護者：Shuwn Hsu
-- 原作者：Hollandje
-
-快速回覆列的 `EN` / `本地` 按鈕可切換內建快速回覆使用英文或本地語言。
-
-Popup 右下角的齒輪按鈕可開啟快速回覆設定頁，設定最多三則自訂快速回覆。
-
-## 隱私與資料
-
-此擴充功能不使用背景服務工作者，也不會發送 `fetch`、`XMLHttpRequest` 或 `WebSocket` 外部請求。
-
-Popup 會使用 `chrome.tabs.query` 讀取目前分頁 URL，用來判斷應顯示哪個 MakerWorld 語系。
-
-設定頁與 Content script 會使用 `chrome.storage.local` 儲存與套用自訂快速回覆內容。
-
-本機儲存資料包含：
-
-- `selectedCurrency`：上次選擇的幣別。
-- `blurredGiftCards`：兌換紀錄頁的模糊標記狀態。
-- `customQuickReplies`：最多三則自訂快速回覆內容。
-- `quickReplyLanguage`：內建快速回覆使用本地語言或英文。
-
-## 疑難排解
-
-如果功能沒有出現：
+可以先試這幾步：
 
 1. 重新整理 MakerWorld 頁面。
 2. 確認網址是 `makerworld.com` 或 `www.makerworld.com`。
 3. 到 `chrome://extensions` 確認 MakerWorld Plus 已啟用。
-4. 若剛更新擴充功能，請重新載入擴充功能後再刷新 MakerWorld。
+4. 如果剛更新擴充功能，請先重新載入擴充功能，再刷新 MakerWorld。
 
-MakerWorld 的頁面結構使用大量 `mw-css-*` 產生式 class name。如果 MakerWorld 改版，部分功能可能需要跟著更新 selector。
+MakerWorld 網站改版時，部分功能可能需要跟著更新。
 
 ## 版本
 
