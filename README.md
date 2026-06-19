@@ -43,7 +43,7 @@ MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https:
 
 ### 使用已封裝版本
 
-1. 下載 [`makerworld-plus-1.6.zip`](https://github.com/shuwn/MakerWorld-Plus-RM/releases/download/V1.6/makerworld-plus-1.6.zip)。
+1. 下載 [`makerworld-plus-1.7.zip`](https://github.com/shuwn/MakerWorld-Plus-RM/releases/download/V1.7/makerworld-plus-1.7.zip)。
 2. 將 zip 解壓縮。
 3. 打開 Chrome，進入 `chrome://extensions`。
 4. 開啟右上角「開發人員模式」。
@@ -51,7 +51,7 @@ MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https:
 
 ![image-20260617175734942](README/image-20260617175734942.png)
 
-1. 選擇解壓後的 `makerworld-plus-1.6` 資料夾。
+1. 選擇解壓後的 `makerworld-plus-1.7` 資料夾。
 2. 開啟 MakerWorld 頁面後，擴充功能會自動運作。
 
 ### 從原始碼封裝
@@ -64,10 +64,10 @@ npm run package
 
 封裝完成後會產生：
 
-- `dist/makerworld-plus-1.6.zip`
-- `dist/makerworld-plus-1.6/`
+- `dist/makerworld-plus-1.7.zip`
+- `dist/makerworld-plus-1.7/`
 
-`dist/makerworld-plus-1.6.zip` 可用於 Chrome Web Store 上傳；若要私下測試，請解壓後用「載入未封裝項目」安裝。
+`dist/makerworld-plus-1.7.zip` 可用於 Chrome Web Store 上傳；若要私下測試，請解壓後用「載入未封裝項目」安裝。
 
 ## 使用方式
 
@@ -110,16 +110,24 @@ Popup 內有兩個 Boost 按鈕：
 - 維護者：Shuwn Hsu
 - 原作者：Hollandje
 
+快速回覆列的 `EN` / `本地` 按鈕可切換內建快速回覆使用英文或本地語言。
+
+Popup 右下角的齒輪按鈕可開啟快速回覆設定頁，設定最多三則自訂快速回覆。
+
 ## 隱私與資料
 
 此擴充功能不使用背景服務工作者，也不會發送 `fetch`、`XMLHttpRequest` 或 `WebSocket` 外部請求。
 
-Content script 不使用 `chrome.*` 或 `browser.*` API。Popup 只會使用 `chrome.tabs.query` 讀取目前分頁 URL，用來判斷應顯示哪個 MakerWorld 語系。
+Popup 會使用 `chrome.tabs.query` 讀取目前分頁 URL，用來判斷應顯示哪個 MakerWorld 語系。
+
+設定頁與 Content script 會使用 `chrome.storage.local` 儲存與套用自訂快速回覆內容。
 
 本機儲存資料包含：
 
 - `selectedCurrency`：上次選擇的幣別。
 - `blurredGiftCards`：兌換紀錄頁的模糊標記狀態。
+- `customQuickReplies`：最多三則自訂快速回覆內容。
+- `quickReplyLanguage`：內建快速回覆使用本地語言或英文。
 
 ## 疑難排解
 
@@ -134,4 +142,4 @@ MakerWorld 的頁面結構使用大量 `mw-css-*` 產生式 class name。如果 
 
 ## 版本
 
-目前版本：`1.6`
+目前版本：`1.7`

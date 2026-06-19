@@ -75,6 +75,8 @@
         }
     };
     const storage = globalThis.MakerWorldPlusStorage || {
+        CUSTOM_QUICK_REPLIES_KEY: "customQuickReplies",
+        QUICK_REPLY_LANGUAGE_KEY: "quickReplyLanguage",
         getBlurredGiftCards: () => {
             try {
                 return JSON.parse(localStorage.getItem("blurredGiftCards")) || {};
@@ -89,10 +91,48 @@
                 return defaultCurrency;
             }
         },
+        getCustomQuickReplies: () => {
+            try {
+                const value = JSON.parse(localStorage.getItem("customQuickReplies"));
+                const replies = Array.isArray(value?.replies) ? value.replies : [];
+                return replies.map(reply => String(reply || "").trim()).filter(Boolean).slice(0, 3);
+            } catch {
+                return [];
+            }
+        },
+        getQuickReplyLanguage: () => {
+            try {
+                return localStorage.getItem("quickReplyLanguage") === "en" ? "en" : "local";
+            } catch {
+                return "local";
+            }
+        },
         isGiftCardBlurred: (cards, cardId) => Boolean(cards?.[cardId]),
+        normalizeCustomQuickReplies: (replies) => {
+            const replyList = Array.isArray(replies) ? replies : String(replies || "").split(/\r?\n/);
+            return replyList.map(reply => String(reply || "").trim()).filter(Boolean).slice(0, 3);
+        },
+        normalizeQuickReplyLanguage: (language) => language === "en" ? "en" : "local",
         setBlurredGiftCards: (cards) => {
             try {
                 localStorage.setItem("blurredGiftCards", JSON.stringify(cards || {}));
+            } catch {
+                // Ignore storage write failures so page injections can keep running.
+            }
+        },
+        setCustomQuickReplies: (replies) => {
+            try {
+                const replyList = Array.isArray(replies) ? replies : String(replies || "").split(/\r?\n/);
+                localStorage.setItem("customQuickReplies", JSON.stringify({
+                    replies: replyList.map(reply => String(reply || "").trim()).filter(Boolean).slice(0, 3)
+                }));
+            } catch {
+                // Ignore storage write failures so page injections can keep running.
+            }
+        },
+        setQuickReplyLanguage: (language) => {
+            try {
+                localStorage.setItem("quickReplyLanguage", language === "en" ? "en" : "local");
             } catch {
                 // Ignore storage write failures so page injections can keep running.
             }
@@ -292,19 +332,6 @@
         return calculations.isAbbreviated(text);
     }
 
-    // Helper function to extract numbers from selectors
-    function getCount(selector) {
-        const element = document.querySelector(selector);
-        return element ? parseAbbreviatedNumber(element.textContent) : 0;
-    }
-
-     //------------------------------------------------------------------------------
-
-
-
-
-     //-------------------------------------------------------------------------------
-
     function injectTotalDownloadsUserpage() {
         // Helper function to create SVG element
         function createSvgIcon() {
@@ -400,31 +427,6 @@
         return progressBarContainer;
         }
 
-        // Function to adjust the gap style if most span elements have abbreviated numbers
-        function adjustGapForAbbreviatedNumbers(container) {
-            const statsContainer = container.querySelector(".mw-css-1kap1iw");
-            if (!statsContainer) return;
-
-            // Find all span elements within the stats container
-            const spanElements = statsContainer.querySelectorAll("span");
-            if (!spanElements.length) return;
-
-            // Count how many span elements have abbreviated numbers
-            const abbreviatedCount = Array.from(spanElements).filter(span => {
-                const text = span.textContent.trim();
-                return text.endsWith("k") || text.endsWith("m");
-            }).length;
-
-            // If at least 4 out of 6 span elements are abbreviated, adjust the gap style
-            if (abbreviatedCount >= 4) {
-                const targetDivs = statsContainer.querySelectorAll(".mw-css-dtg2nl");
-                targetDivs.forEach(div => {
-                    div.style.gap = "4px"; // Adjust the gap style
-                });
-            }
-        }
-
-
     // Main function logic
      document.querySelectorAll(".mw-css-1r0bebo, .is-editable.mw-css-1r0bebo").forEach((container) => {
     // Find the div with class mw-css-xlgty3 inside the container
@@ -448,9 +450,6 @@
 
         // Check if total download node already exists to avoid duplication
 if (container.querySelector(".total-downloads-container")) return;
-
-// Adjust the gap if all span elements have abbreviated numbers
-//adjustGapForAbbreviatedNumbers(container);
 
 const totalContainer = document.createElement("div");
 totalContainer.className = "total-downloads-container";
@@ -528,7 +527,6 @@ if (progressBar && progressBar.parentNode) {
         const totalDownloads = downloadSummary.totalDownloads;
         const displayTotal = downloadSummary.isApproximate ? `± ${totalDownloads}` : totalDownloads;
 
-        //bomProgress(totalDownloads);
         rewardData(totalDownloads);
 
         // Remove existing total downloads element to avoid duplicates
@@ -558,175 +556,6 @@ if (progressBar && progressBar.parentNode) {
         // Only add the statistics button under the download button
         injectButtonInDownloadArea();
     }
-
-    //------------------------------------ BOM FUNCTION -----------------------------
-
-     // Define the bomProgress function
-   /* function bomProgress(totalDownloads) {
-        
-      // Constants
-      const targetDownloads = 2000; // Downloads needed for the reward
-
-        // Locate the Bill of Materials container with data-id="2"
-        const bomContainers = document.querySelectorAll(".tab-anchor.mw-css-x172yv");
-        const bomContainer = Array.from(bomContainers).find(container => container.getAttribute("data-id") === "2");
-    if (!bomContainer) return console.error("Bill of Materials container not found.");
-
-    // Locate all mw-css-0 sections inside bomContainer
-    const makersSupplySection = Array.from(
-      bomContainer.querySelectorAll(".MuiStack-root.mw-css-1i43dhb > .mw-css-0")
-    ).find(section => {
-      // Inside each mw-css-0, find the wrapper div MuiStack-root mw-css-lzfqul
-      const wrapper = section.querySelector(".MuiStack-root.mw-css-lzfqul");
-      if (!wrapper) return false; // Skip if wrapper is missing
-
-      // Inside the wrapper, find the title div with class mw-css-1gqstxq
-      const titleDiv = wrapper.querySelector(".mw-css-1gqstxq");
-      return titleDiv && titleDiv.textContent.trim() === "Maker’s Supply Kits and Parts";
-    });
-
-    if (!makersSupplySection) {
-      console.error("Maker's Supply Kits and Parts section not found.");
-    } else {
-      //console.log("Found Maker's Supply Kits and Parts section:", makersSupplySection);
-    }
-
-
-      // Check if BOMInfo already exists and remove it if necessary
-      const existingBOMInfo = makersSupplySection.querySelector("#BOMInfo");
-      const existingBOMToggle = makersSupplySection.querySelector("#BOMToggle");
-      if (existingBOMInfo) existingBOMInfo.remove();
-      if (existingBOMToggle) existingBOMToggle.remove();
-
-     // Locate the items container
-const itemsContainer = makersSupplySection.querySelector(".mw-css-19y0hmk");
-if (!itemsContainer) return;
-
-// Extract prices from the items
-const itemDivs = itemsContainer.querySelectorAll(".mw-css-iwy053");
-let totalPrice = 0;
-
-for (const item of itemDivs) {
-  const priceDiv = item.querySelector(".mw-css-e1s9lf");
-  if (!priceDiv) continue;
-
-  const priceText = priceDiv.textContent.trim();
-
-  // Check if the price contains valid currency
-  if (priceText.endsWith("EUR") || priceText.endsWith("USD") || priceText.startsWith("EUR") || priceText.startsWith("USD")) {
-    const numericValue = parseFloat(priceText.replace(/[^\d.]/g, "").replace(",", "."));
-    if (!isNaN(numericValue)) {
-      totalPrice += numericValue;
-    }
-  }
-}
-
-      // Calculate potential BOM points
-      const potentialBOMPoints = totalPrice * 200;
-
-      // Create the BOMInfo container
-      const bomInfo = document.createElement("div");
-      bomInfo.id = "BOMInfo";
-        bomInfo.style.transform = "translateY(-20px)";
-        bomInfo.style.opacity = "0";
-        bomInfo.style.transition = "transform 0.3s ease, opacity 0.3s ease";
-      bomInfo.style.display = "none"; 
-
-      const push = document.createElement("br");
-
-      const breakLine = document.createElement("hr");
-      breakLine.className = "mw-css-1a1ckuc";
-      breakLine.style.marginTop = "10px";
-
-      // Create BOMReward container
-      const bomReward = document.createElement("div");
-      bomReward.id = "BOMReward";
-      bomReward.style.paddingTop = "6px";
-      bomReward.innerHTML = `
-        <div>
-            <span class="mw-css-fdowp4">Total price Maker's supply parts: </span>
-            <span class="mw-css-e1s9lf">€${totalPrice.toFixed(2)}</span>
-          </div>
-          <div>
-            <span class="mw-css-fdowp4">Estimated bonus points to be earned through <a href="https://wiki.bambulab.com/en/makerworld/tutorials/makerssupply/creator-incentive" target="_blank" style="text-decoration-line: underline;">BOM incentives</a>: </span>
-            <span class="mw-css-e1s9lf">${potentialBOMPoints} Points</span>
-          </div>
-          <div style="padding-top:0px; margin-top: 0px; line-height:18px;">
-            <span style="font-size: 12px; color:#6d6d6d;">Note: This is a very rough estimate, using shop currency other than US dollar results in faulty calculations!</span>
-          </div>
-        <br>
-        `;
-      bomInfo.appendChild(breakLine.cloneNode(true));
-      bomInfo.appendChild(bomReward);
-
-      // Create BOMProgress container
-      const bomProgress = document.createElement("div");
-      bomProgress.id = "BOMProgress";
-
-      // Calculate progress percentage
-      const progressPercentage = Math.min((totalDownloads / targetDownloads) * 100, 100);
-      const progressColor = totalDownloads >= targetDownloads ? "#00993a" : "#6592e0";
-
-      const progressMessage = totalDownloads >= targetDownloads
-        ? "Congratulations, the download goal was reached!"
-        : `This model is ${Math.max(targetDownloads - totalDownloads, 0)} downloads away from getting a potential BOM reward!`;
-
-      bomProgress.innerHTML = `
-        <div>
-          <div style="position: relative; width: 100%; height: 8px; background-color: #ccc; border-radius: 5px;">
-            <div style="width: ${progressPercentage}%; height: 100%; background-color: ${progressColor}; border-radius: 5px;"></div>
-          </div>
-        </div>
-        <div style="padding-top:8px;text-align: center;" class="mw-css-fdowp4">${progressMessage}</div>
-      `;
-
-      bomInfo.appendChild(bomProgress);
-      bomInfo.appendChild(breakLine.cloneNode(true));
-
-      // Create toggle button
-      const toggleButton = document.createElement("div");
-      toggleButton.id = "BOMToggle";
-      toggleButton.textContent = "▼ BOM Rewards"; // Default to hidden state
-      toggleButton.style.textAlign = "center";
-      toggleButton.style.cursor = "pointer";
-      toggleButton.style.marginTop = "10px";
-      toggleButton.style.color = "#6592e0";
-      toggleButton.style.transition = "transform 0.5s ease-out";
-      toggleButton.style.display = "block";
-
-      // Add toggle functionality
-      toggleButton.addEventListener("click", () => {
-        const currentlyHidden = bomInfo.style.display === "none";
-
-        if (currentlyHidden) {
-          bomInfo.style.display = "block";
-          setTimeout(() => {
-            bomInfo.style.transform = "translateY(0)";
-            bomInfo.style.opacity = "1";
-          }, 10); 
-          toggleButton.textContent = "▼";
-          toggleButton.style.transform = "rotate(180deg)";
-        } else {
-          bomInfo.style.transform = "translateY(-20px)";
-          bomInfo.style.opacity = "0";
-          setTimeout(() => {
-            bomInfo.style.display = "none";
-          }, 300); 
-          toggleButton.style.transform = "rotate(0deg)";
-          setTimeout(() => {
-          toggleButton.textContent = "▼ BOM Rewards"; 
-          }, 500);
-        }
-      });
-
-      // Append BOMInfo to the Maker's Supply Kits and Parts section
-        makersSupplySection.appendChild(toggleButton);
-        makersSupplySection.appendChild(bomInfo);
-    }
-
-*/
-
-    //------------------------------------------------------------------------------
 
     function rewardData(totalDownloads) {
     totalDownloads = calculations.parseAbbreviatedNumber(totalDownloads);
@@ -1092,13 +921,8 @@ if (hasAbbreviatedNumbers) {
         pointsProgress.appendChild(progressBarContainer);
         pointsProgress.appendChild(progressText);
     } else {
-        //console.error("Next milestone not found or has invalid range.");
     }
 }
-
-//console.log("Total Downloads:", totalDownloads);
-//console.log("Next Milestone:", nextMilestone);
-//console.log("total boosts:", totalBoosts);
 
 pointsInfoContainer.appendChild(pointsProgress);
         parentContainer.appendChild(pointsInfoContainer);
@@ -1118,7 +942,6 @@ pointsInfoContainer.appendChild(pointsProgress);
 
         // Check if both avatars exist and match
         if (!loggedInUserAvatar || !modelOwnerAvatar || loggedInUserAvatar !== modelOwnerAvatar) {
-            //console.log("User is not the model owner or avatars not found. Statistics button will not be shown.");
             return;
         }
 
@@ -1168,8 +991,6 @@ pointsInfoContainer.appendChild(pointsProgress);
             // Append the <hr> element and button
             downloadArea.appendChild(hrElement);
             downloadArea.appendChild(button);
-
-            //console.log("Statistics button injected successfully.");
         }
     }
 
@@ -1391,32 +1212,23 @@ function injectAdvancedCommentFilters() {
             });
 
         function updateDropdownMenuPosition() {
-    // Refine the commentsContainer to ensure it is a child of portal-css-ew0ove
-    const commentsContainer = document.querySelector(".mw-css-ew0ove .mw-css-1n7gm0j");
     const allComments = document.querySelectorAll(".mw-css-1n7gm0j .mw-css-15i9x3x");
     const allReplies = document.querySelectorAll(".mw-css-1n7gm0j .mw-css-1ehjd6o");
     const onlyNoMore = document.querySelectorAll (".mw-css-ew0ove .mw-css-10p2xez");
 
-    /*if (commentsContainer) {
-        dropdownMenu.style.position = "absolute";
-        console.log("comments there, set to absolute");*/
-    /*} else */if (
+    if (
         allComments.length > 0 &&
         allReplies.length > 0 &&
         Array.from(allComments).every((comment) => comment.style.display === "none") &&
         Array.from(allReplies).every((reply) => reply.style.display === "none") 
     ) {
         dropdownMenu.style.position = "static";
-        //console.log("comments set to hidden, set to static");
     } else if (allComments.length > 0) {
         dropdownMenu.style.position = "absolute";
-        //console.log("comment containers detected, set to absolute");
     } else if (onlyNoMore.length > 0) {
         dropdownMenu.style.position = "static";
-        //console.log("only no more text, set to static");
     } else {
         dropdownMenu.style.position = "static";
-        //console.log("comments gone, set to static");
     }
     }
 
@@ -1429,7 +1241,6 @@ function injectAdvancedCommentFilters() {
         // Add functionality for "Load All Comments" button
         const loadAllButton = document.querySelector("#load-all-comments-button");
     loadAllButton.addEventListener("click", async () => {
-    //console.log("Load All Comments button clicked.");
 
     // Create a pop-up overlay
     const loadingOverlay = document.createElement("div");
@@ -1478,7 +1289,6 @@ function injectAdvancedCommentFilters() {
     stopButton.addEventListener("click", () => {
         stopLoading = true;
         document.body.removeChild(loadingOverlay);
-        //console.log("Loading stopped by user.");
     });
 
     // Scroll to the bottom of the page while loading comments
@@ -1496,7 +1306,6 @@ function injectAdvancedCommentFilters() {
                 // Check if "No more" span is detected
                 const noMoreSpan = document.querySelector("div.mw-css-w9o6af div.mw-css-1pd9bbn span"); //FIXED
                 if (noMoreSpan && textIncludesMessageKeyword(noMoreSpan.textContent, "noMoreCommentsKeywords")) {
-                    //console.log("No more comments indicator detected. Stopping.");
                     clearInterval(interval);
                     resolve();
                 }
@@ -1512,9 +1321,7 @@ function injectAdvancedCommentFilters() {
         const commentSection = document.querySelector(".tab-anchor.js-comment-and-rating.mw-css-1t5zcu7"); //FIXED
         if (commentSection) {
             commentSection.scrollIntoView({ behavior: "smooth" });
-           //console.log("Returned to the top of the comment section.");
         } else {
-            //console.warn("Comment section not found. Unable to scroll to the top.");
         }
 
         // Update button text when done
@@ -1544,8 +1351,6 @@ function injectAdvancedCommentFilters() {
 
 
         ;
-
-        //console.log("injectAdvancedCommentFilters: Filters successfully injected.");
     }
 }
 
@@ -1640,7 +1445,6 @@ function profileHrefMatchesHandle(href, handle) {
 }
 
 function injectCreatorRecognitionBanner() {
-    //console.log("Checking if user is Shuwn Hsu...");
 
     // Locate the container that identifies the uploader
     const personWrap = document.querySelector("div.person-wrap.mw-css-rdk02k a");
@@ -1666,7 +1470,6 @@ function injectCreatorRecognitionBanner() {
 
     // Check if the user is the primary maintainer.
     if (personWrap && profileHrefMatchesHandle(personWrap.href, primaryCreatorHandle)) {
-        //console.log("User is Shuwn Hsu. Injecting banner...");
 
         if (targetContainer && !existingBanner) {
             // Create the banner element
@@ -1689,15 +1492,12 @@ function injectCreatorRecognitionBanner() {
             // Inject the banner
             targetContainer.prepend(banner);
         } else if (existingBanner) {
-            //console.log("Banner already exists.");
         }
     } else {
-        //console.log("User is not Shuwn Hsu. Removing banner if it exists...");
 
         // Remove the banner if it exists
         if (existingBanner) {
             existingBanner.remove();
-            //console.log("Banner removed.");
         }
     }
 }
@@ -1720,10 +1520,78 @@ function getRandomReplies(replies, count) {
 
 const quickReplyContainerSelector = '.mw-css-1is0qkf, .mw-css-l42r9l';
 const quickReplyFieldSelector = '[contenteditable="true"], textarea, input[type="text"]';
-const quickReplyStyleId = "makerworld-plus-quick-replies-style";
+const quickReplyCssId = "makerworld-plus-quick-replies-style";
 const ELEMENT_NODE = 1;
 const DOCUMENT_NODE = 9;
 const DOCUMENT_FRAGMENT_NODE = 11;
+let customQuickReplies = storage.getCustomQuickReplies?.() || [];
+let quickReplyLanguage = storage.getQuickReplyLanguage?.() || "local";
+let quickReplyContentSyncStarted = false;
+
+function normalizeCustomQuickReplies(replies) {
+    if (typeof storage.normalizeCustomQuickReplies === "function") return storage.normalizeCustomQuickReplies(replies);
+    const replyList = Array.isArray(replies) ? replies : String(replies || "").split(/\r?\n/);
+    return replyList.map(reply => String(reply || "").trim()).filter(Boolean).slice(0, 3);
+}
+
+function setCustomQuickReplies(replies) {
+    customQuickReplies = normalizeCustomQuickReplies(replies);
+    document.querySelectorAll('.quick-replies').forEach(renderCustomQuickReplies);
+}
+
+function normalizeQuickReplyLanguage(language) {
+    if (typeof storage.normalizeQuickReplyLanguage === "function") return storage.normalizeQuickReplyLanguage(language);
+    return language === "en" ? "en" : "local";
+}
+
+function setQuickReplyLanguage(language) {
+    quickReplyLanguage = normalizeQuickReplyLanguage(language);
+    document.querySelectorAll('.quick-replies').forEach(quickRepliesDiv => {
+        setLanguageToggleButtonState(quickRepliesDiv.querySelector('.language-toggle'));
+        refreshQuickReplies(quickRepliesDiv);
+    });
+}
+
+function saveQuickReplyLanguage(language) {
+    const normalizedLanguage = normalizeQuickReplyLanguage(language);
+    storage.setQuickReplyLanguage?.(normalizedLanguage);
+    setQuickReplyLanguage(normalizedLanguage);
+
+    try {
+        globalThis.chrome?.storage?.local?.set?.({ [storage.QUICK_REPLY_LANGUAGE_KEY]: normalizedLanguage });
+    } catch {
+        // Keep quick replies usable if extension storage is unavailable.
+    }
+}
+
+function startQuickReplyContentSync() {
+    if (quickReplyContentSyncStarted) return;
+    quickReplyContentSyncStarted = true;
+
+    setCustomQuickReplies(storage.getCustomQuickReplies?.() || []);
+    setQuickReplyLanguage(storage.getQuickReplyLanguage?.() || "local");
+
+    const chromeStorage = globalThis.chrome?.storage?.local;
+    if (!chromeStorage?.get) return;
+
+    try {
+        chromeStorage.get([storage.CUSTOM_QUICK_REPLIES_KEY, storage.QUICK_REPLY_LANGUAGE_KEY], result => {
+            if (globalThis.chrome?.runtime?.lastError) return;
+            setCustomQuickReplies(result?.[storage.CUSTOM_QUICK_REPLIES_KEY]);
+            setQuickReplyLanguage(result?.[storage.QUICK_REPLY_LANGUAGE_KEY]);
+        });
+        globalThis.chrome?.storage?.onChanged?.addListener?.((changes, areaName) => {
+            if (areaName === "local" && changes?.[storage.CUSTOM_QUICK_REPLIES_KEY]) {
+                setCustomQuickReplies(changes[storage.CUSTOM_QUICK_REPLIES_KEY].newValue);
+            }
+            if (areaName === "local" && changes?.[storage.QUICK_REPLY_LANGUAGE_KEY]) {
+                setQuickReplyLanguage(changes[storage.QUICK_REPLY_LANGUAGE_KEY].newValue);
+            }
+        });
+    } catch {
+        // Keep quick replies usable if extension storage is unavailable.
+    }
+}
 
 function isQuickReplyField(field) {
     if (!field?.matches?.(quickReplyFieldSelector) || field.closest('.quick-replies')) return false;
@@ -1739,10 +1607,10 @@ function findQuickReplyField(container) {
 }
 
 function injectQuickReplyStyles() {
-    if (document.getElementById(quickReplyStyleId)) return;
+    if (document.getElementById(quickReplyCssId)) return;
 
     const style = document.createElement("style");
-    style.id = quickReplyStyleId;
+    style.id = quickReplyCssId;
     style.textContent = `
         .quick-replies {
             align-items: center;
@@ -1759,17 +1627,39 @@ function injectQuickReplyStyles() {
             border-radius: 5px;
             color: inherit;
             cursor: pointer;
+            display: inline-block;
             flex: 0 1 auto;
             font: inherit;
+            height: 34px;
             line-height: 1.25;
-            max-width: min(240px, 100%);
-            overflow-wrap: anywhere;
-            padding: 5px 10px;
-            white-space: normal;
+            max-width: min(300px, 100%);
+            overflow: hidden;
+            padding: 6px 12px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .quick-replies .reply-button:hover,
+        .quick-replies .language-toggle:hover,
         .quick-replies .refresh-icon:hover {
             border-color: currentColor;
+        }
+        .quick-replies .language-toggle {
+            align-items: center;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            color: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            flex: 0 0 auto;
+            font: inherit;
+            height: 28px;
+            justify-content: center;
+            padding: 5px;
+            width: 28px;
+        }
+        .quick-replies .language-toggle svg {
+            display: block;
         }
         .quick-replies .refresh-icon {
             align-items: center;
@@ -1784,6 +1674,22 @@ function injectQuickReplyStyles() {
             justify-content: center;
             padding: 5px;
             width: 28px;
+        }
+        .quick-replies .quick-replies-custom-row {
+            display: flex;
+            flex: 1 0 100%;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .quick-replies .quick-replies-custom-row .reply-button {
+            flex: 1 1 calc((100% - 12px) / 3);
+            max-width: calc((100% - 12px) / 3);
+            min-width: 0;
+        }
+        .quick-replies .quick-replies-custom-row .reply-button:first-child:nth-last-child(2),
+        .quick-replies .quick-replies-custom-row .reply-button:first-child:nth-last-child(2) ~ .reply-button {
+            flex-basis: calc((100% - 6px) / 2);
+            max-width: calc((100% - 6px) / 2);
         }
     `;
     document.documentElement.appendChild(style);
@@ -1860,54 +1766,106 @@ function getQuickReplyFormContainer(quickRepliesDiv) {
     return quickRepliesDiv.closest('[data-makerworld-plus-quick-reply-container="true"]') || quickRepliesDiv.closest(quickReplyContainerSelector);
 }
 
+function createQuickReplyButton(reply, quickRepliesDiv) {
+    const replyButton = document.createElement('button');
+    replyButton.className = 'reply-button';
+    replyButton.textContent = reply;
+    replyButton.title = reply;
+
+    replyButton.addEventListener('click', (event) => {
+        event.preventDefault(); // Prevent the default button behavior
+        try {
+            const formContainer = getQuickReplyFormContainer(quickRepliesDiv);
+            const editableBox = findQuickReplyField(formContainer);
+            if (editableBox) {
+                if (editableBox.matches?.('textarea, input')) editableBox.value = reply;
+                else editableBox.textContent = reply;
+
+                // Mimic STAGE 3 behavior
+                const placeholderSpan = editableBox.closest('.form_box')?.querySelector('.mw-css-gjyr9l');
+                if (placeholderSpan) {
+                    placeholderSpan.style.display = 'none';
+                }
+
+                const replyBtn = formContainer?.querySelector('.comment-post-button') ||
+                    Array.from(formContainer?.querySelectorAll('button') || []).reverse().find(button => !button.closest('.quick-replies'));
+                if (replyBtn) {
+                    editableBox.focus();
+
+                    const inputEvent = new InputEvent('input', { bubbles: true });
+                    editableBox.dispatchEvent(inputEvent);
+
+                    replyBtn.disabled = false;
+                    replyBtn.classList.remove('Mui-disabled');
+                }
+            }
+        } catch (error) {
+        }
+    });
+
+    return replyButton;
+}
+
+function renderCustomQuickReplies(quickRepliesDiv) {
+    quickRepliesDiv.querySelector('.quick-replies-custom-row')?.remove();
+    if (!customQuickReplies.length) return;
+
+    const customRow = document.createElement('div');
+    customRow.className = 'quick-replies-custom-row';
+
+    customQuickReplies.forEach(reply => {
+        customRow.appendChild(createQuickReplyButton(reply, quickRepliesDiv));
+    });
+
+    quickRepliesDiv.appendChild(customRow);
+}
+
+function getBuiltInQuickReplies() {
+    return quickReplyLanguage === "en" ? i18n.list("quickReplies", "/", "en") : i18n.list("quickReplies");
+}
+
+function setLanguageToggleButtonState(button) {
+    if (!button) return;
+
+    const nextLanguage = quickReplyLanguage === "en" ? "local" : "en";
+    const titleLabel = nextLanguage === "en" ? i18n.t("quickReplyLanguageEnglish") : i18n.t("quickReplyLanguageLocal");
+    button.dataset.quickReplyLanguage = quickReplyLanguage;
+    button.title = `${i18n.t("quickReplyLanguage")}: ${titleLabel}`;
+    button.setAttribute("aria-label", button.title);
+}
+
+function createLanguageToggleButton() {
+    const button = document.createElement('button');
+    button.className = 'language-toggle';
+    button.type = 'button';
+    button.innerHTML = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M13.4 16.6h4.2M13.4 16.6l-.9 1.9M13.4 16.6l2.1-4.9 2.1 4.9M17.6 16.6l.9 1.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M8.8 5l.4 1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M5 6.9h8.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M6.5 8.8s.7 2.3 2.3 3.6c1.7 1.3 4.5 2.3 4.5 2.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M11.8 6.9s-.7 3.1-2.4 4.8C7.7 13.4 5 14.7 5 14.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>`;
+    setLanguageToggleButtonState(button);
+    button.addEventListener('click', (event) => {
+        event.preventDefault();
+        saveQuickReplyLanguage(quickReplyLanguage === "en" ? "local" : "en");
+    });
+    return button;
+}
+
 // Function to refresh quick replies
 function refreshQuickReplies(quickRepliesDiv) {
-    // Remove all reply buttons except the refresh icon
-    quickRepliesDiv.querySelectorAll('button.reply-button').forEach(button => button.remove());
-
-    // Get 5 new random replies
-    const randomReplies = getRandomReplies(i18n.list("quickReplies"), 5);
-
-    // Add new reply buttons
-    randomReplies.forEach(reply => {
-        const replyButton = document.createElement('button');
-        replyButton.className = 'reply-button';
-        replyButton.textContent = reply;
-
-        replyButton.addEventListener('click', (event) => {
-            event.preventDefault(); // Prevent the default button behavior
-            try {
-                const formContainer = getQuickReplyFormContainer(quickRepliesDiv);
-                const editableBox = findQuickReplyField(formContainer);
-                if (editableBox) {
-                    if (editableBox.matches?.('textarea, input')) editableBox.value = reply;
-                    else editableBox.textContent = reply;
-
-                    // Mimic STAGE 3 behavior
-                    const placeholderSpan = editableBox.closest('.form_box')?.querySelector('.mw-css-gjyr9l');
-                    if (placeholderSpan) {
-                        placeholderSpan.style.display = 'none';
-                    }
-
-                    const replyBtn = formContainer?.querySelector('.comment-post-button') ||
-                        Array.from(formContainer?.querySelectorAll('button') || []).reverse().find(button => !button.closest('.quick-replies'));
-                    if (replyBtn) {
-                        editableBox.focus();
-
-                        const inputEvent = new InputEvent('input', { bubbles: true });
-                        editableBox.dispatchEvent(inputEvent);
-
-                        replyBtn.disabled = false;
-                        replyBtn.classList.remove('Mui-disabled');
-                    }
-                }
-            } catch (error) {
-                //console.error("Error processing quick reply:", error);
-            }
-        });
-
-        quickRepliesDiv.appendChild(replyButton);
+    // Remove first-row reply buttons except the refresh icon and custom row.
+    Array.from(quickRepliesDiv.children).forEach(child => {
+        if (child.matches?.('button.reply-button')) child.remove();
     });
+
+    getRandomReplies(getBuiltInQuickReplies(), 5).forEach(reply => {
+        quickRepliesDiv.appendChild(createQuickReplyButton(reply, quickRepliesDiv));
+    });
+
+    renderCustomQuickReplies(quickRepliesDiv);
 }
 
 function injectQuickRepliesIntoContainer(container) {
@@ -1960,6 +1918,7 @@ function injectQuickRepliesIntoContainer(container) {
     });
 
     quickRepliesDiv.appendChild(refreshIcon);
+    quickRepliesDiv.appendChild(createLanguageToggleButton());
     refreshQuickReplies(quickRepliesDiv);
     buttonContainer.parentNode.insertBefore(quickRepliesDiv, buttonContainer);
 }
@@ -1972,6 +1931,7 @@ function scanQuickReplyContainers(root) {
 function injectQuickReplies() {
     if (!document.body) return;
 
+    startQuickReplyContentSync();
     scanQuickReplyContainers(document.body);
     if (quickRepliesObserver) return;
 
@@ -2000,7 +1960,6 @@ function injectGoToModelPage() {
         // Check if the "Go to model page" link already exists
         const existingLink = breadcrumbContainer.querySelector("a[href*='/models/']");
         if (existingLink) {
-            //console.log("Go to model page link already exists. Skipping injection.");
             return; // Exit if the link is already present
         }
 
@@ -2045,12 +2004,10 @@ function giftCardProgress() {
     // Get the user's current points
     const pointsContainer = document.querySelector('.mw-css-1gjjkf7 .mw-css-yyek0l');
     if (!pointsContainer) {
-        //console.error("Could not find user's points container.");
         return;
     }
     const userPoints = parseInt(pointsContainer.textContent.trim().replace(/,/g, ''));
     if (isNaN(userPoints)) {
-        //console.error("Invalid user points value.");
         return;
     }
 
@@ -2078,7 +2035,6 @@ function giftCardProgress() {
     });
 
     if (!giftCardContainer || requiredPoints === null || isNaN(requiredPoints)) {
-        //console.error("Could not find a valid gift card redemption container or required points.");
         return;
     }
 
@@ -2174,7 +2130,6 @@ function giftCardProgress() {
             const localizedRoute = getLocalizedPath();
             const searchParams = new URLSearchParams(window.location.search);
             const route = routing.detectRoute(localizedRoute, searchParams);
-            //console.log("URL changed to:", currentURL);
 
             // Stop route-specific timers and observers before starting the next route.
             routeController.stopActiveRoute();
@@ -2191,7 +2146,6 @@ function giftCardProgress() {
 
             // Check if the current page is a model page
             if (route.type === PAGE_TYPES.MODEL) {
-                //console.log("Model page detected. Injecting features...");
 
                 routeController.startPolling(route.type, () => {
                     injectTotalDownloads(); // Update total downloads
@@ -2199,32 +2153,26 @@ function giftCardProgress() {
                     injectAdvancedCommentFilters(); // Inject advanced comment filters
                     injectCreatorRecognitionBanner();
                     injectQuickReplies();
-                    //bomProgress();
                 }, 500); // Check every 500ms
                 routeController.registerCleanup(disconnectModelObservers);
             } else if (route.type === PAGE_TYPES.REDEEM_HISTORY) {
-                //console.log("Gift card redemption page detected. Managing gift card blur...");
 
                 routeController.startPolling(route.type, () => {
                     injectGiftCardBlur(); // Inject gift card blur feature
                 }, 500); // Check every 500ms
             } else if (route.type === PAGE_TYPES.ANALYTICS_MODEL) {
-                //console.log("Analytics page detected. Inserting go to model link...");
                 routeController.runOnce(route.type, injectGoToModelPage); // Call the function directly
             } else if (route.type === PAGE_TYPES.POINTS) {
-                //console.log("points page detected. executing giftcard progress...");
                 routeController.runOnce(route.type, giftCardProgress); // Call the function directly
             } else if (route.type === PAGE_TYPES.NOTIFICATION_COMMENTS) {
                 routeController.startPolling(route.type, injectQuickReplies, 500);
                 routeController.registerCleanup(disconnectModelObservers);
             } else if (route.type === PAGE_TYPES.USER_UPLOAD) { 
-            //console.log("UserPage detected");
             routeController.startPolling(route.type, () => {
                 injectTotalDownloadsUserpage();
             }, 500); // Check every 500ms
             }
              else {
-                        //console.log("Unsupported page type. Skipping injections.");
                         routeController.runOnce(route.type);
             }
         }

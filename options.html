@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MakerWorld Plus Settings</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f5f6f8;
+      color: #333;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+    }
+
+    main {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      margin: 0 auto;
+      max-width: 720px;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0 0 8px;
+    }
+
+    p {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e6e6e6;
+      padding: 10px 0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #555;
+      font-size: 13px;
+      width: 96px;
+    }
+
+    input {
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font: inherit;
+      padding: 8px 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      width: 100%;
+    }
+
+    input.is-dirty {
+      border-color: #d69e2e;
+      box-shadow: 0 0 0 2px rgba(214, 158, 46, 0.16);
+    }
+
+    .actions {
+      align-items: center;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    button {
+      background: #6592e0;
+      border: 0;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 16px;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      background: #b8c1d1;
+      cursor: default;
+      transform: none;
+    }
+
+    button.is-saved {
+      background: #2f9e44;
+    }
+
+    #saveStatus {
+      color: #555;
+      font-size: 13px;
+    }
+
+    #saveStatus.is-dirty {
+      color: #b7791f;
+    }
+
+    #saveStatus.is-saved {
+      color: #2f9e44;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 data-i18n="customQuickRepliesSettings">Quick reply settings</h1>
+    <p data-i18n="customQuickRepliesOptionsDescription">Add up to 3 custom quick replies. Built-in quick reply language can be switched from the quick reply row.</p>
+    <table>
+      <tbody>
+        <tr>
+          <th><label for="customQuickReply1" data-i18n="customQuickReply1">Reply 1</label></th>
+          <td><input id="customQuickReply1" type="text" data-custom-quick-reply="0"></td>
+        </tr>
+        <tr>
+          <th><label for="customQuickReply2" data-i18n="customQuickReply2">Reply 2</label></th>
+          <td><input id="customQuickReply2" type="text" data-custom-quick-reply="1"></td>
+        </tr>
+        <tr>
+          <th><label for="customQuickReply3" data-i18n="customQuickReply3">Reply 3</label></th>
+          <td><input id="customQuickReply3" type="text" data-custom-quick-reply="2"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="actions">
+      <span id="saveStatus" role="status" aria-live="polite"></span>
+      <button id="saveCustomQuickRepliesButton" type="button" data-i18n="customQuickRepliesSave">Save</button>
+    </div>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

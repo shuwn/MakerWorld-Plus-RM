@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extensionName__",
-  "version": "1.6",
+  "version": "1.7",
   "description": "__MSG_extensionDescription__",
   "icons": {
     "48": "icon48.png",
@@ -15,6 +15,10 @@
     },
     "default_popup": "popup.html"
   },
+  "options_page": "options.html",
+  "permissions": [
+    "storage"
+  ],
   "content_scripts": [
     {
       "matches": [

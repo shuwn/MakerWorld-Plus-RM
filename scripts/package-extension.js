@@ -21,6 +21,8 @@ const packageEntries = [
     "icon48.png",
     "icon64.png",
     "manifest.json",
+    "options.html",
+    "options.js",
     "popup.html",
     "popup.js",
     "popupImages",
@@ -48,6 +50,9 @@ function copyEntry(relativePath) {
 function validateLocaleJson() {
     const localeRoot = path.join(root, "_locales");
     for (const localeDir of fs.readdirSync(localeRoot)) {
+        if (localeDir.startsWith(".")) continue;
+        if (!fs.statSync(path.join(localeRoot, localeDir)).isDirectory()) continue;
+
         const messagesPath = path.join(localeRoot, localeDir, "messages.json");
         const messages = JSON.parse(fs.readFileSync(messagesPath, "utf8"));
         if (!messages.extensionName?.message || !messages.extensionDescription?.message) {
@@ -63,6 +68,7 @@ function validateManifestScripts() {
 
 function checkJavaScriptSyntax() {
     const scripts = new Set([
+        "options.js",
         "popup.js",
         "scripts/package-extension.js",
         "test/extension.test.js",

@@ -1,6 +1,9 @@
 (function (global) {
     const SELECTED_CURRENCY_KEY = "selectedCurrency";
     const BLURRED_GIFT_CARDS_KEY = "blurredGiftCards";
+    const CUSTOM_QUICK_REPLIES_KEY = "customQuickReplies";
+    const OPTIONS_LOCALE_KEY = "optionsLocale";
+    const QUICK_REPLY_LANGUAGE_KEY = "quickReplyLanguage";
 
     function getLocalStorage() {
         return global.localStorage || null;
@@ -42,6 +45,43 @@
         setItem(SELECTED_CURRENCY_KEY, String(currency));
     }
 
+    function normalizeCustomQuickReplies(replies) {
+        const replyList = Array.isArray(replies) ? replies : String(replies || "").split(/\r?\n/);
+        return replyList
+            .map(reply => String(reply || "").trim())
+            .filter(Boolean)
+            .slice(0, 3);
+    }
+
+    function getCustomQuickReplies() {
+        return normalizeCustomQuickReplies(parseJsonObject(getItem(CUSTOM_QUICK_REPLIES_KEY)).replies);
+    }
+
+    function setCustomQuickReplies(replies) {
+        setItem(CUSTOM_QUICK_REPLIES_KEY, JSON.stringify({ replies: normalizeCustomQuickReplies(replies) }));
+    }
+
+    function normalizeQuickReplyLanguage(language) {
+        return language === "en" ? "en" : "local";
+    }
+
+    function getQuickReplyLanguage() {
+        return normalizeQuickReplyLanguage(getItem(QUICK_REPLY_LANGUAGE_KEY));
+    }
+
+    function setQuickReplyLanguage(language) {
+        setItem(QUICK_REPLY_LANGUAGE_KEY, normalizeQuickReplyLanguage(language));
+    }
+
+    function getOptionsLocale() {
+        return getItem(OPTIONS_LOCALE_KEY);
+    }
+
+    function setOptionsLocale(locale) {
+        if (!locale) return;
+        setItem(OPTIONS_LOCALE_KEY, String(locale));
+    }
+
     function getBlurredGiftCards() {
         return parseJsonObject(getItem(BLURRED_GIFT_CARDS_KEY));
     }
@@ -69,12 +109,23 @@
 
     global.MakerWorldPlusStorage = {
         BLURRED_GIFT_CARDS_KEY,
+        CUSTOM_QUICK_REPLIES_KEY,
+        OPTIONS_LOCALE_KEY,
+        QUICK_REPLY_LANGUAGE_KEY,
         SELECTED_CURRENCY_KEY,
         getBlurredGiftCards,
+        getCustomQuickReplies,
+        getOptionsLocale,
+        getQuickReplyLanguage,
         getSelectedCurrency,
         isGiftCardBlurred,
+        normalizeCustomQuickReplies,
+        normalizeQuickReplyLanguage,
         parseJsonObject,
         setBlurredGiftCards,
+        setCustomQuickReplies,
+        setOptionsLocale,
+        setQuickReplyLanguage,
         setSelectedCurrency,
         toggleGiftCardBlur
     };

@@ -90,12 +90,12 @@ function assertJsSyntax(relativePath) {
 }
 
 function collectUsedI18nKeys() {
-    const source = ["content.js", "popup.html", "popup.js"].map(readText).join("\n");
+    const source = ["content.js", "options.html", "options.js", "popup.html", "popup.js"].map(readText).join("\n");
     const keys = new Set();
 
     for (const match of source.matchAll(/\bt\(\s*['"]([A-Za-z0-9_]+)['"]/g)) keys.add(match[1]);
     for (const match of source.matchAll(/\bi18n\.list\(\s*['"]([A-Za-z0-9_]+)['"]/g)) keys.add(match[1]);
-    for (const match of source.matchAll(/data-i18n(?:-alt)?="([^"]+)"/g)) keys.add(match[1]);
+    for (const match of source.matchAll(/data-i18n(?:-alt|-aria-label|-title)?="([^"]+)"/g)) keys.add(match[1]);
 
     return [...keys].sort();
 }
@@ -106,7 +106,9 @@ function testManifest() {
     assert.equal(manifest.default_locale, "en");
     assert.equal(manifest.name, "__MSG_extensionName__");
     assert.equal(manifest.description, "__MSG_extensionDescription__");
-    assert.equal(manifest.version, "1.6");
+    assert.equal(manifest.version, "1.7");
+    assert.equal(manifest.options_page, "options.html");
+    assert.deepEqual(manifest.permissions, ["storage"]);
 
     const contentScript = manifest.content_scripts[0];
     assert.deepEqual(contentScript.matches, ["*://makerworld.com/*", "*://www.makerworld.com/*"]);
@@ -123,7 +125,20 @@ function testChromeLocales() {
 
 function testI18nKeyCoverage() {
     const keys = collectUsedI18nKeys();
-    assert.equal(keys.length, 37);
+    assert.equal(keys.length, 47);
+    const localizedSettingsTitles = {
+        "zh-CN": "快速回复设置",
+        "zh-TW": "快速回覆設定",
+        de: "Schnellantwort-Einstellungen",
+        fr: "Paramètres des réponses rapides",
+        it: "Impostazioni risposte rapide",
+        es: "Configuración de respuestas rápidas",
+        ja: "クイック返信設定",
+        ko: "빠른 답장 설정",
+        sv: "Inställningar för snabbsvar",
+        pt: "Configurações de respostas rápidas",
+        ru: "Настройки быстрых ответов"
+    };
 
     for (const locale of supportedLocales) {
         const i18n = loadI18n(`/${locale}/models/1`, locale);
@@ -136,6 +151,9 @@ function testI18nKeyCoverage() {
         if (locale !== "en") {
             assert.notEqual(i18n.t("popupMaintainerRole"), "Maintainer", `${locale} maintainer role should be localized`);
             assert.notEqual(i18n.t("popupOriginalRole"), "Original author", `${locale} original role should be localized`);
+        }
+        if (localizedSettingsTitles[locale]) {
+            assert.equal(i18n.t("customQuickRepliesSettings"), localizedSettingsTitles[locale], `${locale} quick reply settings should be localized`);
         }
 
         assert.ok(i18n.list("quickReplies").length >= 5, `${locale} quickReplies needs at least five entries`);
@@ -164,6 +182,10 @@ function testPrimaryOwnership() {
     assert.match(popup, /class="profile-card original-profile"[\s\S]+class="profile-boost"[\s\S]+data-makerworld-path="\/@Hollandje\/upload"/);
     assert.match(popup, /data-i18n="popupMaintainerRole"/);
     assert.match(popup, /data-i18n="popupOriginalRole"/);
+    assert.match(popup, /<script src="storage\.js"><\/script>/);
+    assert.match(popup, /id="quickReplySettingsButton"/);
+    assert.match(popup, /data-i18n-aria-label="customQuickRepliesSettings"/);
+    assert.doesNotMatch(popup, /id="customQuickRepliesInput"/);
     assert.doesNotMatch(popup, /<a class="profile-card primary-profile"/);
     assert.doesNotMatch(popup, /class="profile-links"/);
     assert.doesNotMatch(popup, /data-i18n="popupBoostNote"/);
@@ -183,7 +205,7 @@ function testPrimaryOwnership() {
         "此擴充功能與 Bambu Lab 無關，屬於個人專案。\n它會在你的電腦本機執行，不會發送外部請求，以維護隱私。"
     );
     assert.equal(i18n.t("popupBoost"), "想支持我們嗎？你可以免費 Boost 我們在 MakerWorld 上的任一個作品！");
-    assert.equal(i18n.t("popupVersion"), "MakerWorld Plus 版本：1.6");
+    assert.equal(i18n.t("popupVersion"), "MakerWorld Plus 版本：1.7");
     assert.equal(i18n.t("popupMaintainerRole"), "維護者");
     assert.equal(i18n.t("popupOriginalRole"), "原作者");
     assert.match(i18n.t("creatorRecognition"), /Shuwn Hsu/);
@@ -252,6 +274,33 @@ function testPopupActiveTabLocalization() {
     assert.match(popup, /tabsApi\.query\(\{ active: true, currentWindow: true \}/);
     assert.match(popup, /baseI18n\.createScope\(\{ pathname: activePathname \}\)/);
     assert.match(popup, /i18n\.localizedAbsolute\(element\.dataset\.makerworldPath\)/);
+    assert.match(popup, /openOptionsPage/);
+    assert.match(popup, /initQuickReplySettingsButton/);
+    assert.match(popup, /storage\?\.setOptionsLocale\?\.\(i18n\.getCurrentLocale\(\)\)/);
+}
+
+function testOptionsPage() {
+    const optionsHtml = readText("options.html");
+    const optionsJs = readText("options.js");
+
+    assert.match(optionsHtml, /data-custom-quick-reply="0"/);
+    assert.match(optionsHtml, /data-custom-quick-reply="1"/);
+    assert.match(optionsHtml, /data-custom-quick-reply="2"/);
+    assert.match(optionsHtml, /id="saveCustomQuickRepliesButton"/);
+    assert.match(optionsHtml, /<script src="storage\.js"><\/script>/);
+    assert.match(optionsJs, /chrome\?\.storage\?\.local/);
+    assert.match(optionsJs, /storage\.normalizeCustomQuickReplies/);
+    assert.match(optionsJs, /storage\.CUSTOM_QUICK_REPLIES_KEY/);
+    assert.match(optionsJs, /customQuickRepliesUnsaved/);
+    assert.match(optionsJs, /document\.title = i18n\.t\("customQuickRepliesSettings"\)/);
+    assert.match(optionsJs, /storage\.getOptionsLocale\?\.\(\)/);
+    assert.match(optionsJs, /baseI18n\.createScope\(\{ language: optionsLocale \}\)/);
+    assert.match(optionsJs, /setStatus\(\);/);
+    assert.match(optionsJs, /saveButton\.disabled = !isDirty/);
+    assert.match(optionsJs, /setButtonSavedFlash/);
+    assert.match(optionsHtml, /button:disabled/);
+    assert.match(optionsHtml, /is-dirty/);
+    assert.match(optionsHtml, /is-saved/);
 }
 
 function testReviewGuardrails() {
@@ -367,6 +416,19 @@ function testStorageHelpers() {
     assert.equal(storage.getSelectedCurrency(), "US");
     storage.setSelectedCurrency("JP");
     assert.equal(storage.getSelectedCurrency(), "JP");
+    assert.equal(storage.CUSTOM_QUICK_REPLIES_KEY, "customQuickReplies");
+    assert.equal(storage.OPTIONS_LOCALE_KEY, "optionsLocale");
+    assert.equal(storage.QUICK_REPLY_LANGUAGE_KEY, "quickReplyLanguage");
+    assert.deepEqual(toPlainObject(storage.normalizeCustomQuickReplies([" Thanks! ", "", "Nice!"])), ["Thanks!", "Nice!"]);
+    assert.deepEqual(toPlainObject(storage.normalizeCustomQuickReplies("A\n\nB\nC\nD")), ["A", "B", "C"]);
+    storage.setCustomQuickReplies(["Thanks!", "Nice!"]);
+    assert.deepEqual(toPlainObject(storage.getCustomQuickReplies()), ["Thanks!", "Nice!"]);
+    assert.equal(storage.normalizeQuickReplyLanguage("en"), "en");
+    assert.equal(storage.normalizeQuickReplyLanguage("zh-TW"), "local");
+    storage.setQuickReplyLanguage("en");
+    assert.equal(storage.getQuickReplyLanguage(), "en");
+    storage.setOptionsLocale("ja");
+    assert.equal(storage.getOptionsLocale(), "ja");
 
     storage = loadStorage({
         blurredGiftCards: "not json",
@@ -461,7 +523,7 @@ function testRouteController() {
 }
 
 function testJsSyntax() {
-    ["i18n.js", "calculations.js", "routes.js", "storage.js", "route-controller.js", "content.js", "popup.js"].forEach(assertJsSyntax);
+    ["i18n.js", "calculations.js", "routes.js", "storage.js", "route-controller.js", "content.js", "options.js", "popup.js"].forEach(assertJsSyntax);
 }
 
 function testObserverGuards() {
@@ -480,9 +542,32 @@ function testObserverGuards() {
     assert.match(content, /function injectQuickReplyStyles\(\)/);
     assert.match(content, /function isQuickReplyField\(field\)/);
     assert.match(content, /function findQuickReplyField\(container\)/);
+    assert.match(content, /function startQuickReplyContentSync\(\)/);
+    assert.match(content, /function createQuickReplyButton\(reply, quickRepliesDiv\)/);
+    assert.match(content, /function renderCustomQuickReplies\(quickRepliesDiv\)/);
+    assert.match(content, /function setCustomQuickReplies\(replies\)/);
+    assert.match(content, /function setQuickReplyLanguage\(language\)/);
+    assert.match(content, /function saveQuickReplyLanguage\(language\)/);
+    assert.match(content, /function getBuiltInQuickReplies\(\)/);
+    assert.match(content, /function createLanguageToggleButton\(\)/);
     assert.match(content, /const quickReplyFieldSelector = '\[contenteditable="true"\], textarea, input\[type="text"\]';/);
     assert.match(content, /maxLength >= 500/);
     assert.match(content, /makerworld-plus-quick-replies-style/);
+    assert.match(content, /text-overflow: ellipsis;/);
+    assert.match(content, /white-space: nowrap;/);
+    assert.match(content, /replyButton\.title = reply;/);
+    assert.match(content, /quick-replies-custom-row/);
+    assert.match(content, /max-width: calc\(\(100% - 12px\) \/ 3\);/);
+    assert.match(content, /nth-last-child\(2\)/);
+    assert.match(content, /max-width: calc\(\(100% - 6px\) \/ 2\);/);
+    assert.match(content, /getRandomReplies\(getBuiltInQuickReplies\(\), 5\)/);
+    assert.match(content, /CUSTOM_QUICK_REPLIES_KEY/);
+    assert.match(content, /QUICK_REPLY_LANGUAGE_KEY/);
+    assert.match(content, /language-toggle/);
+    assert.match(content, /stroke="currentColor"/);
+    assert.match(content, /M13\.4 16\.6h4\.2/);
+    assert.match(content, /quickRepliesDiv\.appendChild\(createLanguageToggleButton\(\)\)/);
+    assert.match(content, /i18n\.list\("quickReplies", "\/", "en"\)/);
     assert.match(content, /flex-wrap: wrap;/);
     assert.match(content, /scanQuickReplyContainers\(document\.body\);/);
     assert.match(content, /scanQuickReplyContainers\(node\);/);
@@ -505,6 +590,7 @@ testPrimaryOwnership();
 testLocaleRoutes();
 testPopupLocaleScopes();
 testPopupActiveTabLocalization();
+testOptionsPage();
 testReviewGuardrails();
 testRepeatedColonNormalization();
 testCalculations();

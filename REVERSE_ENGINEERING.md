@@ -4,7 +4,7 @@ Source analyzed: `../1.5.7_0`
 
 Source extension version: `1.5.7`
 
-Reconstructed manifest version: `1.6`
+Reconstructed manifest version: `1.7`
 
 Reconstructed loadable build: `./`
 
