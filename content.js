@@ -57,6 +57,7 @@
         PAGE_TYPES: {
             ANALYTICS_MODEL: "analyticsModel",
             MODEL: "model",
+            NOTIFICATION_COMMENTS: "notificationComments",
             POINTS: "points",
             REDEEM_HISTORY: "redeemHistory",
             UNSUPPORTED: "unsupported",
@@ -67,6 +68,7 @@
             if (/^\/models\//.test(localizedRoute)) return { type: "model", usesPolling: true };
             if (/^\/points/.test(localizedRoute) && type === "RedeemHistory") return { type: "redeemHistory", usesPolling: true };
             if (/^\/my\/data-overview\/model\/\d+/.test(localizedRoute)) return { type: "analyticsModel", usesPolling: false };
+            if (/^\/my\/notification\/comments\/?$/.test(localizedRoute)) return { type: "notificationComments", usesPolling: true };
             if (/^\/points/.test(localizedRoute)) return { type: "points", usesPolling: false };
             if (/^\/@[^/]+\/upload(\/\d+)?/.test(localizedRoute)) return { type: "userUpload", usesPolling: true };
             return { type: "unsupported", usesPolling: false };
@@ -1717,10 +1719,24 @@ function getRandomReplies(replies, count) {
 }
 
 const quickReplyContainerSelector = '.mw-css-1is0qkf, .mw-css-l42r9l';
+const quickReplyFieldSelector = '[contenteditable="true"], textarea, input[type="text"]';
 const quickReplyStyleId = "makerworld-plus-quick-replies-style";
 const ELEMENT_NODE = 1;
 const DOCUMENT_NODE = 9;
 const DOCUMENT_FRAGMENT_NODE = 11;
+
+function isQuickReplyField(field) {
+    if (!field?.matches?.(quickReplyFieldSelector) || field.closest('.quick-replies')) return false;
+    if (!field.matches('input[type="text"]')) return true;
+
+    const maxLength = Number(field.getAttribute('maxlength') || field.maxLength || 0);
+    const placeholder = String(field.getAttribute('placeholder') || "").toLowerCase();
+    return maxLength >= 500 || /opinion|comment|reply|意見|意见|留言|評論|评论|回覆|回复/.test(placeholder);
+}
+
+function findQuickReplyField(container) {
+    return Array.from(container?.querySelectorAll?.(quickReplyFieldSelector) || []).find(isQuickReplyField) || null;
+}
 
 function injectQuickReplyStyles() {
     if (document.getElementById(quickReplyStyleId)) return;
@@ -1799,7 +1815,7 @@ function findQuickReplyFormContainer(formBox) {
 
     let container = formBox.parentElement;
     while (container && container !== document.body) {
-        if ((container.querySelector('.form_box') || container.querySelector('[contenteditable="true"]')) && findQuickReplyButtonContainer(container)) {
+        if ((container.querySelector('.form_box') || findQuickReplyField(container)) && findQuickReplyButtonContainer(container)) {
             return container;
         }
         container = container.parentElement;
@@ -1819,12 +1835,14 @@ function collectQuickReplyContainers(root) {
     if (searchRoot.nodeType === ELEMENT_NODE) {
         if (searchRoot.matches?.(quickReplyContainerSelector)) legacyContainers.push(searchRoot);
         if (searchRoot.matches?.('.form_box')) formBoxes.push(searchRoot);
-        if (searchRoot.matches?.('[contenteditable="true"]')) formBoxes.push(searchRoot.closest('.form_box') || searchRoot.parentElement);
+        if (isQuickReplyField(searchRoot)) formBoxes.push(searchRoot.closest('.form_box') || searchRoot);
     }
 
     searchRoot.querySelectorAll?.(quickReplyContainerSelector).forEach(container => legacyContainers.push(container));
     searchRoot.querySelectorAll?.('.form_box').forEach(formBox => formBoxes.push(formBox));
-    searchRoot.querySelectorAll?.('[contenteditable="true"]').forEach(editableBox => formBoxes.push(editableBox.closest('.form_box') || editableBox.parentElement));
+    searchRoot.querySelectorAll?.(quickReplyFieldSelector).forEach(field => {
+        if (isQuickReplyField(field)) formBoxes.push(field.closest('.form_box') || field);
+    });
 
     legacyContainers.forEach(container => {
         if (container.querySelector('.form_box') && findQuickReplyButtonContainer(container)) containers.add(container);
@@ -1860,9 +1878,10 @@ function refreshQuickReplies(quickRepliesDiv) {
             event.preventDefault(); // Prevent the default button behavior
             try {
                 const formContainer = getQuickReplyFormContainer(quickRepliesDiv);
-                const editableBox = formContainer?.querySelector('[contenteditable="true"]');
+                const editableBox = findQuickReplyField(formContainer);
                 if (editableBox) {
-                    editableBox.textContent = reply;
+                    if (editableBox.matches?.('textarea, input')) editableBox.value = reply;
+                    else editableBox.textContent = reply;
 
                     // Mimic STAGE 3 behavior
                     const placeholderSpan = editableBox.closest('.form_box')?.querySelector('.mw-css-gjyr9l');
@@ -1870,7 +1889,8 @@ function refreshQuickReplies(quickRepliesDiv) {
                         placeholderSpan.style.display = 'none';
                     }
 
-                    const replyBtn = formContainer?.querySelector('.comment-post-button');
+                    const replyBtn = formContainer?.querySelector('.comment-post-button') ||
+                        Array.from(formContainer?.querySelectorAll('button') || []).reverse().find(button => !button.closest('.quick-replies'));
                     if (replyBtn) {
                         editableBox.focus();
 
@@ -1894,7 +1914,7 @@ function injectQuickRepliesIntoContainer(container) {
     if (!container?.querySelector) return;
     injectQuickReplyStyles();
 
-    const editableBox = container.querySelector('[contenteditable="true"]');
+    const editableBox = findQuickReplyField(container);
     const replyContainer = container.querySelector('.form_box') || editableBox?.parentElement;
     const buttonContainer = findQuickReplyButtonContainer(container);
 
@@ -2194,6 +2214,9 @@ function giftCardProgress() {
             } else if (route.type === PAGE_TYPES.POINTS) {
                 //console.log("points page detected. executing giftcard progress...");
                 routeController.runOnce(route.type, giftCardProgress); // Call the function directly
+            } else if (route.type === PAGE_TYPES.NOTIFICATION_COMMENTS) {
+                routeController.startPolling(route.type, injectQuickReplies, 500);
+                routeController.registerCleanup(disconnectModelObservers);
             } else if (route.type === PAGE_TYPES.USER_UPLOAD) { 
             //console.log("UserPage detected");
             routeController.startPolling(route.type, () => {

@@ -348,6 +348,7 @@ function testRouteDetection() {
         ["/ko/points", "type=RedeemHistory", "redeemHistory", true],
         ["/pt/points", "", "points", false],
         ["/de/my/data-overview/model/123", "", "analyticsModel", false],
+        ["/zh-tw/my/notification/comments", "", "notificationComments", true],
         ["/sv/@designer.name/upload", "", "userUpload", true],
         ["/ru/@designer.name/upload/2", "", "userUpload", true],
         ["/fr/search", "", "unsupported", false]
@@ -477,6 +478,10 @@ function testObserverGuards() {
     assert.match(content, /function collectQuickReplyContainers\(root\)/);
     assert.match(content, /function scanQuickReplyContainers\(root\)/);
     assert.match(content, /function injectQuickReplyStyles\(\)/);
+    assert.match(content, /function isQuickReplyField\(field\)/);
+    assert.match(content, /function findQuickReplyField\(container\)/);
+    assert.match(content, /const quickReplyFieldSelector = '\[contenteditable="true"\], textarea, input\[type="text"\]';/);
+    assert.match(content, /maxLength >= 500/);
     assert.match(content, /makerworld-plus-quick-replies-style/);
     assert.match(content, /flex-wrap: wrap;/);
     assert.match(content, /scanQuickReplyContainers\(document\.body\);/);
@@ -489,6 +494,8 @@ function testObserverGuards() {
     assert.doesNotMatch(content, /replyButton\.style\.padding/);
     assert.doesNotMatch(content, /sort\(\(\) =>/);
     assert.equal((content.match(/\binjectQuickReplies\(\);/g) || []).length, 1);
+    assert.match(content, /route\.type === PAGE_TYPES\.NOTIFICATION_COMMENTS/);
+    assert.match(content, /routeController\.startPolling\(route\.type, injectQuickReplies, 500\)/);
 }
 
 testManifest();

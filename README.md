@@ -20,7 +20,7 @@ MakerWorld Plus 是一個 Chrome 擴充功能，用來強化 [MakerWorld](https:
 - 在點數與兌換頁顯示禮品卡進度。
 - 在兌換紀錄頁可將已處理的禮品卡模糊標記。
 - 在資料分析頁加入回到模型頁的連結。
-- Popup 會依目前 MakerWorld 頁面語系顯示，並提供維護者與原作者的 MakerWorld Boost 連結。
+- 所有資料皆在本機上處理。
 
 ## 支援語系
 

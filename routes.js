@@ -2,6 +2,7 @@
     const PAGE_TYPES = Object.freeze({
         ANALYTICS_MODEL: "analyticsModel",
         MODEL: "model",
+        NOTIFICATION_COMMENTS: "notificationComments",
         POINTS: "points",
         REDEEM_HISTORY: "redeemHistory",
         UNSUPPORTED: "unsupported",
@@ -47,6 +48,10 @@
         return /^\/points/.test(normalizeRoute(route));
     }
 
+    function isNotificationCommentsRoute(route) {
+        return /^\/my\/notification\/comments\/?$/.test(normalizeRoute(route));
+    }
+
     function isRedeemHistoryRoute(route, search) {
         return isPointsRoute(route) && getSearchParam(search, "type") === "RedeemHistory";
     }
@@ -70,6 +75,10 @@
             return { type: PAGE_TYPES.ANALYTICS_MODEL, usesPolling: false };
         }
 
+        if (isNotificationCommentsRoute(route)) {
+            return { type: PAGE_TYPES.NOTIFICATION_COMMENTS, usesPolling: true };
+        }
+
         if (isPointsRoute(route)) {
             return { type: PAGE_TYPES.POINTS, usesPolling: false };
         }
@@ -87,6 +96,7 @@
         getSearchParam,
         isAnalyticsModelRoute,
         isModelRoute,
+        isNotificationCommentsRoute,
         isPointsRoute,
         isRedeemHistoryRoute,
         isUserUploadRoute,
